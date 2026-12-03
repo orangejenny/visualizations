@@ -4,6 +4,24 @@ import random
 import re
 import requests
 
+from bs4 import BeautifulSoup
+
+
+def get_soup(url):
+    req = requests.get(url)
+    return BeautifulSoup(req.text, features="html.parser")
+
+
+base_url = "https://eepro.com/results/2026/"
+soup = get_soup(base_url)
+links = soup.find_all("a")
+links = [a for a in links if 'Final' in a.text]
+for link in links:
+    soup = get_soup(os.path.join(base_url, link.attrs['href']))
+    tables = soup.find_all("table")
+    pass
+
+
 filenames = [
     "liberty_2026.tsv",
 ]
