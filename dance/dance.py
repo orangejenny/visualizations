@@ -114,6 +114,7 @@ def event_analysis(event):
         samples = [random_w(rater_count, item_count) for i in range(100)]
         mean = sum(samples) / len(samples)
 
+        name = re.sub(r' +', ' ', name)   # Annoyingly, some division names have double spaces, which will break in test mode
         analysis[name] = EventAnalysis(rater_count=rater_count, item_count=item_count, kendall_coeff=w, random_coeff=mean)
 
     return analysis
@@ -135,7 +136,9 @@ if is_test:
     print_event_analysis(expected_analysis, "Atlanta 2026")
     for event_key, results in all_results.items():  # should only have one item
         actual_analysis = event_analysis(results)
-        print_event_analysis(actual_analysis, event_key)
+        for key, actual in actual_analysis.items():
+            expected = expected_analysis[key]
+            assert expected.kendall_coeff == actual.kendall_coeff, f"Test mismatch in {key}: expected {expected.kendall_coeff} != actual {actual.kendall_coeff}"
 else:
     for event_key, event_results in all_results.items():
         print_event_analysis(event_results, event_key)
