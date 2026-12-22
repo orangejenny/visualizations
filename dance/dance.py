@@ -3,9 +3,14 @@ import os
 import random
 import re
 import requests
+import sys
 
 from bs4 import BeautifulSoup
+from collections import namedtuple
 
+EventAnalysis = namedtuple('EventAnalysis', ['rater_count', 'item_count', 'kendall_coeff', 'random_coeff'])
+
+is_test = len(sys.argv) > 1 and sys.argv[1] == '--test'
 
 def get_soup(url):
     req = requests.get(url)
@@ -22,6 +27,11 @@ for link in links:
     event_key = link.attrs['href']
     event_key = re.sub(r'^\W+', '', event_key)
     event_key = re.sub(r'\.html$', '', event_key)
+
+    if is_test:
+        if "asc" not in event_key or "jjfinals" not in event_key:
+            continue
+
     print("Processing " + event_key)
     tables = soup.find_all("table")
     event_results = {}
@@ -92,25 +102,40 @@ def random_w(rater_count, item_count):
     return kendall_w.compute_w(random_results)
 
 
-def print_event_results(event, name):
-    print(f"\nEVENT: {name}")
+def event_analysis(event):
+    analysis = {}
+
     for name, results in event.items():
         item_count = len(results)
         rater_count = len(results[0])
-        print(f"\n{name}, {rater_count} raters, {item_count} items")
 
         w = kendall_w.compute_w(results)
-        print(f"Results: {w}")
 
         samples = [random_w(rater_count, item_count) for i in range(100)]
         mean = sum(samples) / len(samples)
-        print(f"Random:  {mean}")
+
+        analysis[name] = EventAnalysis(rater_count=rater_count, item_count=item_count, kendall_coeff=w, random_coeff=mean)
+
+    return analysis
 
 
-test_file = "dance/atlanta_2026.tsv"
-test_event = parse_file(test_file)
-print_event_results(test_event, "Atlanta 2026")
+def print_event_analysis(analysis, name):
+    print(f"\nEVENT: {name}")
+    for name, stats in analysis.items():
+        print(f"\n{name}, {stats.rater_count} raters, {stats.item_count} items")
+        print(f"Results: {stats.kendall_coeff}")
+        print(f"Random:  {stats.random_coeff}")
 
-for event_key, event_results in all_results.items():
-    if "asc" in event_key and "jjfinals" in event_key:
-        print_event_results(event_results, event_key)
+
+
+if is_test:
+    test_file = "dance/atlanta_2026.tsv"
+    test_event = parse_file(test_file)
+    expected_analysis = event_analysis(test_event)
+    print_event_analysis(expected_analysis, "Atlanta 2026")
+    for event_key, results in all_results.items():  # should only have one item
+        actual_analysis = event_analysis(results)
+        print_event_analysis(actual_analysis, event_key)
+else:
+    for event_key, event_results in all_results.items():
+        print_event_analysis(event_results, event_key)
