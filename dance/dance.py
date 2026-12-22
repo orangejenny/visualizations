@@ -121,10 +121,10 @@ def event_analysis(event):
 
 def print_event_analysis(analysis, name):
     print(f"\nEVENT: {name}")
+    print(f"| Division | Raters | Competitors | Kendall's | Random |")
+    print(f"| -------- | ------ | ----------- | --------- | ------ |")
     for name, stats in analysis.items():
-        print(f"\n{name}, {stats.rater_count} raters, {stats.item_count} items")
-        print(f"Results: {stats.kendall_coeff}")
-        print(f"Random:  {stats.random_coeff}")
+        print(f"| {name} | {stats.rater_count} | {stats.item_count} | {stats.kendall_coeff} | {stats.random_coeff} |")
 
 
 
