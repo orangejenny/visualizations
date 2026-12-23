@@ -11,6 +11,7 @@ from collections import namedtuple
 EventAnalysis = namedtuple('EventAnalysis', ['rater_count', 'item_count', 'kendall_coeff', 'random_coeff'])
 
 is_test = len(sys.argv) > 1 and sys.argv[1] == '--test'
+is_all = len(sys.argv) > 1 and sys.argv[1] == '--all'
 
 def get_soup(url):
     req = requests.get(url)
@@ -27,6 +28,10 @@ for link in links:
     event_key = link.attrs['href']
     event_key = re.sub(r'^\W+', '', event_key)
     event_key = re.sub(r'\.html$', '', event_key)
+
+    if not is_all:
+        if 'madjam' not in event_key:
+            continue
 
     if is_test:
         if "asc" not in event_key or "jjfinals" not in event_key:
