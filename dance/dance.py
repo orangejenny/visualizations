@@ -52,8 +52,7 @@ for link in links:
                 assert " and " in cells[1].text, "This doesn't look like competitor names: " + cells[1].text      # Competitor names
                 assert len(scores) == len(cells) - 4    # -4 because of cells for rank, names, bibs, and all scores
             except AssertionError:
-                import pdb; pdb.set_trace()
-                pass
+                continue
             table_results.append(scores)
         if table_results:
             event_results[table_key] = table_results
