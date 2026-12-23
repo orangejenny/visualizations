@@ -24,7 +24,6 @@ links = soup.find_all("a")
 links = [a for a in links if 'Final' in a.text]
 all_results = {}
 for link in links:
-    soup = get_soup(os.path.join(base_url, link.attrs['href']))
     event_key = link.attrs['href']
     event_key = re.sub(r'^\W+', '', event_key)
     event_key = re.sub(r'\.html$', '', event_key)
@@ -38,6 +37,7 @@ for link in links:
             continue
 
     print("Processing " + event_key)
+    soup = get_soup(os.path.join(base_url, link.attrs['href']))
     tables = soup.find_all("table")
     event_results = {}
     for table in tables:
